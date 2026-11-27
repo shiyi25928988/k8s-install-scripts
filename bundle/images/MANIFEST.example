@@ -1,0 +1,26 @@
+# MANIFEST for K8s v1.28.5 / registry.aliyuncs.com/google_containers
+# 格式: <离线 tar 包文件名>  <主镜像名>  [额外标签...]
+# 由 tools/gen-image-manifest.sh 生成；文件名需与实际离线包一致
+
+# ---- K8s 核心镜像（kubeadm init/join 必需）----
+kube-apiserver_v1_28_5.tar.gz  registry.aliyuncs.com/google_containers/kube-apiserver:v1.28.5  registry.k8s.io/kube-apiserver:v1.28.5
+kube-controller-manager_v1_28_5.tar.gz  registry.aliyuncs.com/google_containers/kube-controller-manager:v1.28.5  registry.k8s.io/kube-controller-manager:v1.28.5
+kube-scheduler_v1_28_5.tar.gz  registry.aliyuncs.com/google_containers/kube-scheduler:v1.28.5  registry.k8s.io/kube-scheduler:v1.28.5
+kube-proxy_v1_28_5.tar.gz  registry.aliyuncs.com/google_containers/kube-proxy:v1.28.5  registry.k8s.io/kube-proxy:v1.28.5
+etcd_3_5_9_0.tar.gz  registry.aliyuncs.com/google_containers/etcd:3.5.9-0  registry.k8s.io/etcd:3.5.9-0
+coredns_v1_10_1.tar.gz  registry.aliyuncs.com/google_containers/coredns/coredns:v1.10.1  registry.k8s.io/coredns/coredns:v1.10.1
+pause_3_9.tar.gz  registry.aliyuncs.com/google_containers/pause:3.9  registry.k8s.io/pause:3.9
+
+# ---- Calico v3.25.0（Master 与 Worker 均需要 cni / node）----
+cni_v3_25_0.tar.gz              quay.io/calico/cni:v3.25.0              docker.io/calico/cni:v3.25.0
+node_v3_25_0.tar.gz             quay.io/calico/node:v3.25.0             docker.io/calico/node:v3.25.0
+kube-controllers_v3_25_0.tar.gz quay.io/calico/kube-controllers:v3.25.0 docker.io/calico/kube-controllers:v3.25.0
+
+# ---- 可选组件（按需取消注释，文件名与参考脚本保持一致）----
+# metrics-server_v0_5_0.tar.gz        registry.k8s.io/metrics-server/metrics-server:v0.5.0
+# kube-webhook-certgen_v1_1_1.tar.gz  docker.io/jettech/kube-webhook-certgen:v1.1.1
+# nginx-ingress-controller_v1_1_0.tar.gz  docker.io/bitnami/nginx-ingress-controller:1.1.0
+# dashboard_v2_7_0.tar.gz            docker.io/kubernetesui/dashboard:v2.7.0
+# metrics-scraper_v1_0_8.tar.gz      docker.io/kubernetesui/metrics-scraper:v1.0.8
+# controller_v0_12_1.tar.gz          quay.io/metallb/controller:v0.12.1
+# speaker_v0_12_1.tar.gz             quay.io/metallb/speaker:v0.12.1

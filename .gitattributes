@@ -1,0 +1,11 @@
+# Shell 脚本与配置必须保持 LF：Windows 检出后若变成 CRLF，
+# 拷贝到 Linux 执行会报 `^M: bad interpreter` 或语法错误
+* text=auto
+*.sh text eol=lf
+*.env text eol=lf
+MANIFEST* text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
