@@ -107,10 +107,15 @@ apply_extra_env() {
 }
 
 validate_matrix() {
-    local fatal=0
+    local fatal=0 minor a active=0
     if [[ "$KUBEADM_CONFIG_API" == "kubeadm.k8s.io/v1beta4" ]] && \
        ! version_ge "${K8S_VERSION#v}" "1.31.0"; then
         log_warn "v1beta4 仅适用于 K8s >= 1.31，当前为 ${K8S_VERSION}"
+    fi
+    # kubeadm 1.37 起彻底移除 v1beta3（1.31 起已弃用），旧档位不能装到 1.37+
+    if [[ "$KUBEADM_CONFIG_API" == "kubeadm.k8s.io/v1beta3" ]] && \
+       version_ge "${K8S_VERSION#v}" "1.37.0"; then
+        log_error "K8s >= 1.37 已移除 kubeadm v1beta3，请把版本档的 KUBEADM_CONFIG_API 改为 v1beta4"; fatal=1
     fi
     if [[ "$OS_PROFILE" == "ubuntu-24.04" ]] && ! version_ge "${K8S_VERSION#v}" "1.28.0"; then
         log_error "Ubuntu 24.04 不支持 K8s ${K8S_VERSION}，请选择 >= 1.28 的版本档"; fatal=1
@@ -120,6 +125,14 @@ validate_matrix() {
     fi
     if [[ "$PKG_DIST_TAG" == "el7" ]] && version_ge "${K8S_VERSION#v}" "1.32.0"; then
         log_warn "el7 用户态 + K8s ${K8S_VERSION} 组合较新，建议先小范围验证"
+    fi
+    # 生命周期提醒：不在 K8S_ACTIVE_MINORS 中的档位只用于存量复现
+    minor="${K8S_MINOR#v}"
+    for a in ${K8S_ACTIVE_MINORS:-}; do
+        [[ "$a" == "$minor" ]] && active=1
+    done
+    if (( active == 0 )); then
+        log_warn "K8s ${K8S_VERSION} 已不在上游活跃维护分支（当前活跃: ${K8S_ACTIVE_MINORS:-未配置}），新建集群请改用活跃版本"
     fi
     [[ "$fatal" == "0" ]] || die "版本组合校验未通过，请调整 --os / --k8s"
     log_info "兼容性检查通过 | ${OS_LABEL} + K8s ${K8S_VERSION} | ${OFFLINE_MODE} 模式"

@@ -14,25 +14,32 @@ bundle/
 │   │   ├── kubernetes-cni-*.rpm
 │   │   ├── cri-tools-*.rpm
 │   │   ├── crictl-v1.28.0-linux-amd64.tar.gz
-│   │   └── helm-v3.14.4-linux-amd64.tar.gz
+│   │   └── helm-v4.3.2-linux-amd64.tar.gz
 │   ├── kylin-v10-sp3/             # el8 RPM
-│   ├── rocky-9/                   # el9 RPM
+│   ├── rocky-9/                   # el9 RPM（1.35+ 建议放 containerd 2.x 包）
 │   └── ubuntu-22.04/              # *.deb
 ├── images/
-│   ├── v1.28.5/
+│   ├── v1.28.5/                   # 存量复现：Calico 3.25 镜像
 │   │   ├── MANIFEST               # 镜像清单（格式见下）
 │   │   ├── pause_3_9.tar.gz
 │   │   ├── kube-apiserver_v1_28_5.tar.gz
 │   │   ├── ...
 │   │   ├── cni_v3_25_0.tar.gz
 │   │   └── node_v3_25_0.tar.gz
+│   ├── v1.36.6/                   # 新建集群：pause 3.10.1 / Calico 3.32.2 镜像
 │   └── MANIFEST.example           # 参考脚本 v1.28.5 的清单样例
 └── yaml/
-    ├── calico.yaml
-    ├── components.yaml
-    ├── recommended.yaml
+    ├── calico.yaml                # 建议 3.31.x / 3.32.2；也可换成 Cilium 清单
+    ├── components.yaml            # metrics-server 0.9.x
+    ├── metallb.yaml                # MetalLB 0.16.x（IPAddressPool / L2Advertisement CRD）
+    ├── layer2-config.yaml
+    ├── namespace.yaml
     └── ...
 ```
+
+**已退役的清单不要再放进新建集群的物料**：`deploy.yaml`（Ingress NGINX，2026-03 退役）、
+`recommended.yaml` / `dashboard-user.yaml`（Kubernetes Dashboard，2026-01 归档）。
+替代方案与迁移步骤见 `docs/compatibility-matrix.md` 第 5 节；脚本检测到这些文件名会打印告警。
 
 ## 从参考脚本迁移
 
@@ -50,6 +57,13 @@ cp /tmp/*.tar.gz bundle/images/v1.28.5/     # 镜像包
 cp /tmp/calico.yaml /tmp/*.yaml bundle/yaml/
 ./tools/gen-image-manifest.sh --k8s v1.28.5 --output bundle/images/v1.28.5/MANIFEST
 ./tools/check-bundle.sh --os kylin-v10 --k8s v1.28.5 --offline
+```
+
+换到新版本档时把路径里的 `v1.28.5` 换成 `v1.36.6`，并用**目标补丁版本的 kubeadm** 重新生成 MANIFEST：
+
+```bash
+./tools/gen-image-manifest.sh --k8s v1.36.6 --output bundle/images/v1.36.6/MANIFEST
+./tools/check-bundle.sh --os rocky-9 --k8s v1.36.6 --offline
 ```
 
 也可以在 `cluster.env` 设置 `DEPENDENCY_ZIP_URL`（例如原脚本的 MinIO 地址），
@@ -70,7 +84,7 @@ cni_v3_25_0.tar.gz  quay.io/calico/cni:v3.25.0  docker.io/calico/cni:v3.25.0
 - 没有 MANIFEST 时，脚本扫描目录内所有 `*.tar.gz` / `*.tar` 导入，
   再依据 `kubeadm config images list` 自动补齐 `registry.k8s.io` 别名；
   但 Calico 等组件的额外标签建议还是写进 MANIFEST。
-- 生成新版本清单：`./tools/gen-image-manifest.sh --k8s v1.31.6 --output bundle/images/v1.31.6/MANIFEST`
+- 生成新版本清单：`./tools/gen-image-manifest.sh --k8s v1.36.6 --output bundle/images/v1.36.6/MANIFEST`
 
 ## 目录优先级
 

@@ -53,6 +53,13 @@ deploy_calico() {
 deploy_extra_addons() {
     local name f
     for name in ${ADDON_YAMLS:-}; do
+        # 这两个项目已停止维护，默认清单里已移除；存量集群若仍要部署则给出明确告警
+        case "$name" in
+            deploy.yaml)
+                log_warn "deploy.yaml 通常对应 Ingress NGINX（2026-03 已退役、无安全补丁），建议改用 Gateway API 实现，详见 docs/compatibility-matrix.md" ;;
+            recommended.yaml|dashboard-user.yaml)
+                log_warn "$name 通常对应 Kubernetes Dashboard（2026-01 已归档），官方推荐 Headlamp，详见 docs/compatibility-matrix.md" ;;
+        esac
         f="$(resolve_file "$name" "${YAML_SEARCH_DIRS[@]}" || true)"
         if [[ -n "$f" ]]; then
             kubectl apply -f "$f" && log_info "已部署 $name" || log_warn "$name 部署失败"
@@ -61,6 +68,8 @@ deploy_extra_addons() {
 }
 
 install_helm() {
+    # Helm 4.x（当前 4.3.x）离线包仍是 helm-v<版本>-linux-<架构>.tar.gz，
+    # 解压后 linux-<架构>/helm 结构不变，与 Helm 3 共用同一套查找/安装逻辑。
     if have_cmd helm; then
         log_info "Helm 已安装: $(helm version --short 2>/dev/null || echo '?')"
         return 0

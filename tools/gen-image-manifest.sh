@@ -68,14 +68,13 @@ generate() {
     echo "node_${calico_u}.tar.gz             quay.io/calico/node:${calico_tag}             docker.io/calico/node:${calico_tag}"
     echo "kube-controllers_${calico_u}.tar.gz quay.io/calico/kube-controllers:${calico_tag} docker.io/calico/kube-controllers:${calico_tag}"
     echo
-    echo "# ---- 可选组件（按需取消注释，文件名与参考脚本保持一致）----"
-    echo "# metrics-server_v0_5_0.tar.gz        registry.k8s.io/metrics-server/metrics-server:v0.5.0"
-    echo "# kube-webhook-certgen_v1_1_1.tar.gz  docker.io/jettech/kube-webhook-certgen:v1.1.1"
-    echo "# nginx-ingress-controller_v1_1_0.tar.gz  docker.io/bitnami/nginx-ingress-controller:1.1.0"
-    echo "# dashboard_v2_7_0.tar.gz            docker.io/kubernetesui/dashboard:v2.7.0"
-    echo "# metrics-scraper_v1_0_8.tar.gz      docker.io/kubernetesui/metrics-scraper:v1.0.8"
-    echo "# controller_v0_12_1.tar.gz          quay.io/metallb/controller:v0.12.1"
-    echo "# speaker_v0_12_1.tar.gz             quay.io/metallb/speaker:v0.12.1"
+    echo "# ---- 可选组件（按需取消注释；版本对照 docs/compatibility-matrix.md 第 5 节）----"
+    echo "# metrics-server_v0_9_1.tar.gz        registry.k8s.io/metrics-server/metrics-server:v0.9.1"
+    echo "# controller_v0_16_1.tar.gz          quay.io/metallb/controller:v0.16.1"
+    echo "# speaker_v0_16_1.tar.gz             quay.io/metallb/speaker:v0.16.1"
+    echo "# headlamp_v0_46_0.tar.gz            ghcr.io/headlamp-k8s/headlamp:v0.46.0"
+    echo "# ---- Gateway API 实现（Envoy Gateway / NGINX Gateway Fabric / Cilium）请按所选控制器版本手工补充 ----"
+    echo "# 注：Ingress NGINX（2026-03 退役）与 Kubernetes Dashboard（2026-01 归档）已移除示例，勿用于新集群"
 }
 
 if [[ -n "$output" ]]; then

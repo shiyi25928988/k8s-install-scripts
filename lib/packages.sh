@@ -182,7 +182,10 @@ verify_components() {
     done
     local kadv cv
     kadv="$(kubeadm version -o short 2>/dev/null || echo unknown)"
-    cv="$(containerd --version 2>/dev/null | awk '{print $3}' || true)"
+    # containerd.io 包输出「containerd containerd.io 1.6.33 ...」，官方二进制输出
+    # 「containerd github.com/... v2.3.2 ...」，统一用正则提版本号再比较
+    cv="$(containerd --version 2>/dev/null | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)"
+    cv="${cv#v}"
     log_info "已安装: kubeadm=${kadv} containerd=${cv:-unknown}"
     if [[ -n "${cv:-}" ]] && ! version_ge "$cv" "${CONTAINERD_MIN_VERSION:-1.6.0}"; then
         die "containerd ${cv} 低于 ${K8S_VERSION} 要求的最低版本 ${CONTAINERD_MIN_VERSION}"
