@@ -1,6 +1,7 @@
 # Linux × Kubernetes 版本兼容矩阵
 
 > 最近核查：2026-11-27。本文件是版本档的选型参考，不是实机认证结论。
+> 怎么把选好的组合装起来，见 [使用手册](user-manual.md)。
 > 补丁版本号（如 v1.36.6）为建档时上游最新补丁的示例值，以实际离线包或
 > `https://pkgs.k8s.io/core:/stable:/v1.xx/rpm/` 中存在的版本为准。
 > 上线前务必执行 `scripts/precheck.sh` 与 `install-*.sh --check`，并用

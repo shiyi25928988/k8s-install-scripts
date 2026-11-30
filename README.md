@@ -33,11 +33,15 @@ tools/
   check-bundle.sh          离线物料自检
 bundle/                    离线物料目录（默认，内容不入库）
 docs/
+  user-manual.md           使用手册（完整操作流程 / 配置 / 排错）
   compatibility-matrix.md  兼容矩阵 + 组件替代方案
   pre-deploy-checklist.md  实机验证清单（拿到环境后按序执行）
 ```
 
 ## 快速开始
+
+> 完整操作步骤、配置说明与故障排查见 [docs/user-manual.md](docs/user-manual.md)；
+> 本节只给最短路径。
 
 ```bash
 # 0) 修改节点配置（建议复制为 config/local.env，避免把 IP / token 提交入库）
